@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lección 10 – Cuidando mi Salud | 5° Primaria | Ciencias Naturales</title>
+<style>
+  :root {
+    --naranja: #db6015;
+    --amarillo: #f7be00;
+    --azul-oscuro: #244b5a;
+    --rojo: #993921;
+    --azul-claro: #f0f8ff;
+    --blanco: #ffffff;
+    --verde: #27ae60;
+    --font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    font-family: var(--font);
+    background: #e8f4f8;
+    overflow: hidden;
+  }
+  #app {
+    width: 100%; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .slide {
+    display: none;
+    width: 100%; max-width: 900px;
+    height: calc(100vh - 40px);
+    max-height: 680px;
+    min-height: 480px;
+    background: var(--blanco);
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(36,75,90,0.18);
+    position: relative;
+    overflow: hidden;
+    flex-direction: column;
+  }
+  .slide.active { display: flex; }
+
+  .slide-header {
+    background: linear-gradient(90deg, var(--azul-oscuro) 0%, #2d6070 100%);
+    padding: 12px 70px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .slide-header .brand { color: var(--amarillo); font-weight: 800; font-size: 13px; letter-spacing: 1px; }
+  .slide-header .slide-num { color: rgba(255,255,255,0.6); font-size: 12px; }
+
+  .slide-body {
+    flex: 1; padding: 26px 60px 22px;
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: var(--naranja); color: white;
+    border: none; border-radius: 50%;
+    width: 46px; height: 46px;
+    font-size: 22px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(219,96,21,0.35);
+    z-index: 10; transition: background 0.2s, transform 0.15s;
+  }
+  .arrow:hover { background: var(--rojo); transform: translateY(-50%) scale(1.08); }
+  .arrow.left { left: 10px; }
+  .arrow.right { right: 10px; }
+  .arrow:disabled { background: #ccc; cursor: not-allowed; box-shadow: none; }
+  .arrow:disabled:hover { transform: translateY(-50%) scale(1); }
+
+  .progress-bar {
+    position: absolute; bottom: 0; left: 0;
+    height: 5px; background: var(--amarillo);
+    transition: width 0.4s ease; border-radius: 0 3px 0 0;
+  }
+
+  h2 { font-size: 20px; color: var(--azul-oscuro); font-weight: 800; margin-bottom: 14px; }
+  h3 { font-size: 15px; color: var(--naranja); font-weight: 700; margin-bottom: 6px; }
+  p { font-size: 14.5px; color: #334; line-height: 1.65; }
+
+  /* PORTADA */
+  .portada-bg { position: absolute; inset: 0; background: linear-gradient(135deg, var(--azul-oscuro) 0%, #1a3a47 55%, #0e2530 100%); }
+  .portada-body { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; height: 100%; padding: 40px 60px; }
+  .portada-badge { background: var(--amarillo); color: var(--azul-oscuro); border-radius: 30px; padding: 5px 18px; font-size: 12px; font-weight: 800; letter-spacing: 1px; margin-bottom: 14px; display: inline-block; }
+  .portada-icon { font-size: 72px; margin-bottom: 12px; }
+  .portada-title { color: white; font-size: 28px; font-weight: 900; line-height: 1.2; margin-bottom: 8px; }
+  .portada-sub { color: var(--amarillo); font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+  .portada-msg { background: rgba(247,190,0,0.15); border: 2px solid var(--amarillo); border-radius: 12px; padding: 10px 22px; color: #ffe; font-size: 14px; font-style: italic; max-width: 480px; }
+  .meta-strip { display: flex; gap: 16px; margin-top: 18px; flex-wrap: wrap; justify-content: center; }
+  .meta-pill { background: rgba(255,255,255,0.12); border-radius: 20px; padding: 5px 14px; color: rgba(255,255,255,0.85); font-size: 12px; }
+
+  /* OBJECTIVES */
+  .obj-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+  .obj-item { display: flex; align-items: flex-start; gap: 12px; background: var(--azul-claro); border-left: 4px solid var(--naranja); border-radius: 10px; padding: 12px 16px; }
+  .obj-icon { font-size: 24px; flex-shrink: 0; }
+  .obj-text { font-size: 14.5px; color: var(--azul-oscuro); font-weight: 500; }
+
+  /* PK */
+  .pk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .pk-card { background: var(--azul-claro); border-radius: 12px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; }
+  .pk-card:hover, .pk-card.selected { border-color: var(--naranja); background: #fff5ee; }
+  .pk-icon { font-size: 26px; flex-shrink: 0; }
+  .pk-q { font-size: 13.5px; color: var(--azul-oscuro); font-weight: 600; }
+
+  /* KEYWORDS */
+  .kw-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 10px; }
+  .kw-card { background: linear-gradient(135deg, var(--azul-oscuro), #2d6070); border-radius: 14px; padding: 18px 14px; text-align: center; color: white; }
+  .kw-icon { font-size: 30px; margin-bottom: 8px; display: block; }
+  .kw-term { font-size: 14px; font-weight: 800; color: var(--amarillo); margin-bottom: 6px; }
+  .kw-def { font-size: 12.5px; color: rgba(255,255,255,0.88); line-height: 1.5; }
+
+  /* CONTENT */
+  .info-box { background: linear-gradient(135deg, #fff5ee, #fff); border: 2px solid var(--naranja); border-radius: 14px; padding: 18px 22px; margin-bottom: 14px; }
+  .content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .content-card { background: var(--azul-claro); border-radius: 12px; padding: 14px 16px; border-top: 4px solid var(--naranja); }
+  .content-card.yellow { border-top-color: var(--amarillo); }
+  .content-card.green { border-top-color: var(--verde); }
+  .content-card.red { border-top-color: var(--rojo); }
+
+  /* EXPLORE */
+  .explore-center { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .explore-diagram { width: 100%; max-width: 520px; background: var(--azul-claro); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .explore-btn { background: var(--azul-oscuro); color: white; border: none; border-radius: 20px; padding: 10px 18px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.2s; font-family: var(--font); }
+  .explore-btn:hover { background: var(--naranja); }
+  .explore-info { display: none; background: white; border-radius: 10px; padding: 12px 16px; font-size: 14px; color: var(--azul-oscuro); border-left: 4px solid var(--amarillo); max-width: 520px; width: 100%; line-height: 1.6; }
+  .explore-info.show { display: block; }
+
+  /* QUIZ */
+  .quiz-q { font-size: 15px; font-weight: 700; color: var(--azul-oscuro); margin-bottom: 14px; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-opt { background: var(--azul-claro); border: 2px solid #c0dce8; border-radius: 10px; padding: 12px 16px; cursor: pointer; font-size: 14px; color: #334; transition: all 0.2s; font-family: var(--font); text-align: left; }
+  .quiz-opt:hover { border-color: var(--naranja); background: #fff5ee; }
+  .quiz-opt.correct { background: #e8f8ee; border-color: var(--verde); color: #1a6b3a; font-weight: 700; }
+  .quiz-opt.wrong { background: #fdecea; border-color: #e74c3c; color: #a93226; }
+  .quiz-feedback { display: none; margin-top: 12px; padding: 12px 16px; border-radius: 10px; font-size: 14px; line-height: 1.6; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: #e8f8ee; color: #1a6b3a; border-left: 4px solid var(--verde); }
+  .quiz-feedback.err { background: #fdecea; color: #a93226; border-left: 4px solid #e74c3c; }
+  .retry-btn { margin-top: 8px; background: var(--naranja); color: white; border: none; border-radius: 20px; padding: 8px 18px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--font); }
+  .retry-btn:hover { background: var(--rojo); }
+
+  /* GAME */
+  .game-item { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .game-label { font-size: 14px; font-weight: 600; color: var(--azul-oscuro); min-width: 220px; }
+  .cat-btn { background: var(--azul-claro); border: 2px solid #c0dce8; border-radius: 20px; padding: 7px 16px; font-size: 13px; cursor: pointer; font-family: var(--font); transition: all 0.2s; }
+  .cat-btn:hover { border-color: var(--naranja); background: #fff5ee; }
+  .cat-btn.selected-yes { background: #e8f8ee; border-color: var(--verde); color: #1a6b3a; font-weight: 700; }
+  .cat-btn.selected-no { background: #fdecea; border-color: #e74c3c; color: #a93226; font-weight: 700; }
+
+  /* SCENARIO */
+  .scenario-box { background: linear-gradient(135deg, #fff8e1, #fff); border: 2px solid var(--amarillo); border-radius: 14px; padding: 16px 20px; margin-bottom: 14px; }
+  .scenario-title { font-size: 12px; font-weight: 800; color: #b8860b; letter-spacing: 1px; margin-bottom: 6px; }
+
+  /* REVIEW */
+  .review-num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: var(--naranja); color: white; border-radius: 50%; font-weight: 800; font-size: 13px; flex-shrink: 0; margin-right: 8px; }
+  .review-wrap { display: flex; flex-direction: column; gap: 10px; }
+
+  /* META CHIPS */
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .meta-card { background: var(--azul-claro); border-radius: 12px; padding: 14px; border-bottom: 3px solid var(--naranja); }
+  .meta-q { font-size: 14px; font-weight: 700; color: var(--azul-oscuro); margin-bottom: 8px; }
+  .meta-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .mchip {
+    background: white; border: 2px solid #c0dce8;
+    border-radius: 20px; padding: 7px 14px;
+    font-size: 12.5px; color: var(--azul-oscuro); font-weight: 600;
+    cursor: pointer; font-family: var(--font);
+    transition: all 0.2s;
+  }
+  .mchip:hover { border-color: var(--naranja); background: #fff5ee; }
+  .mchip.picked { background: var(--naranja); border-color: var(--naranja); color: white; }
+  .mchip-fb {
+    display: none; margin-top: 8px; padding: 8px 12px;
+    background: #e8f8ee; border-left: 3px solid var(--verde);
+    border-radius: 8px; font-size: 13px; color: #1a6b3a;
+  }
+  .mchip-fb.show { display: block; }
+
+  /* CIERRE */
+  .cierre-body { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 14px; gap: 10px; }
+  .seal { width: 100px; height: 100px; background: linear-gradient(135deg, var(--amarillo), #ffa500); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 46px; box-shadow: 0 6px 24px rgba(247,190,0,0.45); }
+  .cierre-msg { font-size: 22px; font-weight: 900; color: var(--azul-oscuro); }
+  .stars { font-size: 28px; letter-spacing: 4px; }
+  .cierre-sub { font-size: 14px; color: #556; max-width: 460px; line-height: 1.6; }
+
+  /* PREVENTION STEPS */
+  .steps { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .step { display: flex; align-items: flex-start; gap: 14px; background: var(--azul-claro); border-radius: 12px; padding: 12px 16px; }
+  .step-num { background: var(--naranja); color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; flex-shrink: 0; }
+  .step-text { font-size: 14px; color: var(--azul-oscuro); font-weight: 500; line-height: 1.5; }
+
+  @media (max-width: 600px) {
+    .slide-body { padding: 18px 20px; }
+    .slide-header { padding: 10px 56px; }
+    h2 { font-size: 17px; }
+    .kw-grid, .pk-grid, .content-grid, .meta-grid { grid-template-columns: 1fr; }
+    .portada-title { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+<button class="arrow left" id="prevBtn" onclick="navigate(-1)" disabled>&#8592;</button>
+
+<!-- ===== SLIDE 1: PORTADA ===== -->
+<div class="slide active" id="slide-1">
+  <div class="portada-bg"></div>
+  <div class="portada-body">
+    <span class="portada-badge">🏫 COLEGIO ESCOLARIS · 5° PRIMARIA</span>
+    <div class="portada-icon">💚</div>
+    <div class="portada-title">Cuidando Mi Salud:<br>Prevención de Enfermedades</div>
+    <div class="portada-sub">Ciencias Naturales · Lección 10</div>
+    <div class="portada-msg">
+      "Tu cuerpo es valioso. Conocerlo y cuidarlo es una de las decisiones más importantes de tu vida. ¡Este conocimiento te protege! 🛡️"
+    </div>
+    <div class="meta-strip">
+      <span class="meta-pill">📚 Ciencias Naturales</span>
+      <span class="meta-pill">🎓 5° Primaria</span>
+      <span class="meta-pill">📖 Lección 10</span>
+    </div>
+  </div>
+  <div class="progress-bar"></div>
+</div>
+
+<!-- ===== SLIDE 2: OBJETIVOS ===== -->
+<div class="slide" id="slide-2">
+  <div class="slide-header">
+    <span class="brand">ESCOLARIS · CIENCIAS NATURALES</span>
+    <span class="slide-num">2 / 12</span>
+  </div>
+  <div class="slide-body">
+    <h2>🎯 Objetivos de Aprendizaje</h2>
+    <p style="margin-bottom:12px">Al terminar esta lección, podrás:</p>
+    <ul class="obj-list">
+      <li class="obj-item">
+        <span class="obj-icon">🔬</span>
+        <span class="obj-text">Comprender que existen enfermedades que se pueden transmitir entre personas y que es importante conocerlas para proteger nuestra salud.</span>
+      </li>
+      <li class="obj-item">
+        <span class="obj-icon">🛡️</span>
+        <span class="obj-text">Identificar las principales medidas de prevención para mantenerse sano y saludable.</span>
+      </li>
+      <li class="obj-item">
+        <span class="obj-icon">🤝</span>
+        <span class="obj-text">Reconocer la importancia de hablar con adultos de confianza y visitar al médico para cuidar la salud.</span>
+      </li>
+    </ul>
+  </div>
+  <div class="progress-bar"></div>
+</div>
+
+<!-- ===== SLIDE 3: CONOCIMIENTOS PREVIOS ===== -->
+<div class="slide" id="slide-3">
+  <div class="slide-header">
+    <span class="brand">ESCOLARIS · CIENCIAS NATURALES</span>
+    <span class="slide-num">3 / 12</span>
+  </div>
+  <div class="slide-body">
+    <h2>💭 ¿Qué sabes ya?</h2>
+    <p style="margin-bottom:12px">Toca cada tarjeta y reflexiona. ¡No hay respuestas incorrectas!</p>
+    <div class="pk-grid">
+      <div class="pk-card" onclick="this.classList.toggle('selected')">
+        <span class="pk-icon">🤧</span>
+        <span class="pk-q">¿Qué es una enfermedad contagiosa y cómo se puede pasar de una persona a otra?</span>
+      </div>
+      <div class="pk-card" onclick="this.classList.toggle('selected')">
+        <span class="pk-icon">💊</span>
+        <span class="pk-q">¿Por qué es importante ir al médico, aunque no nos sintamos enfermos?</span>
+      </div>
+      <div class="pk-card" onclick="this.classList.toggle('selected')">
+        <span class="pk-icon">🧼</span>
+        <span class="pk-q">¿Qué hábitos de higiene conoces que ayuden a prevenir enfermedades?</span>
+      </div>
+      <div class="pk-card" onclick="this.classList.toggle('selected')">
+        <span class="pk-icon">💉</span>
+        <span class="pk-q">¿Qué es una vacuna y para qué sirve?</span>
+      </div>
+    </div>
+    <p style="margin-top:14px; font-size:13px; color:#778; font-style:italic;">
+      🌟 Activar lo que ya sabes ayuda a tu cerebro a conectar los conocimientos nuevos.
+    </p>
+  </div>
+  <div class="progress-bar"></div>
+</div>
+
+<!-- ===== SLIDE 4: PALABRAS CLAVE ===== -->
+<div class="slide" id="slide-4">
+  <div class="slide-header">
+    <span class="brand">ESCOLARIS · CIENCIAS NATURALES</span>
+    <span class="slide-num">4 / 12</span>
+  </div>
+  <div class="slide-body">
+    <h2>🔑 Palabras Clave</h2>
+    <p style="margin-bottom:14px">Aprende estos conceptos importantes antes de continuar.</p>
+    <div class="kw-grid">
+      <div class="kw-card">
+        <span class="kw-icon">🦠</span>
+        <div class="kw-term">Infección</div>
+        <div class="kw-def">Enfermedad causada por microorganismos muy pequeños (como virus o bacterias) que entran al cuerpo y pueden hacernos sentir mal.</div>
+      </div>
+      <div class="kw-card">
+        <span class="kw-icon">🔄</span>
+        <div class="kw-term">Transmisión</div>
+        <div class="kw-def">Cuando una enfermedad pasa de una persona a otra. Hay enfermedades que se transmiten de diferentes formas: por el aire, por contacto, por sangre, etc.</div>
+      </div>
+      <div class="kw-card">
+        <span class="kw-icon">🛡️</span>
+        <div class="kw-term">Prevención</div>
+        <div class="kw-def">Acciones que tomamos para evitar enfermarnos antes de que ocurra. Prevenir es cuidarse a uno mismo y a los demás.</div>
+      </div>
+    </div>
+  </div>
+  <div class="progress-bar"></div>
+</div>
+
+<!-- ===== SLIDE 5: CONTENIDO – ¿QUÉ SON LAS ITS? ===== -->
+<div class="slide" id="slide-5">
+  <div class="slide-header">
+    <span class="brand">ESCOLARIS · CIENCIAS NATURALES</span>
+    <span class="slide-num">5 / 12</span>
+  </div>
+  <div class="slide-body">
+    <h2>📖 ¿Qué son las enfermedades de transmisión?</h2>
+    <div class="info-box">
+      <p>Existen enfermedades que se llaman <strong>Infecciones de Transmisión</strong> porque pueden pasar de una persona a otra de distintas formas. Algunas se transmiten por el <strong>contacto con sangre</strong> infectada o de <strong>madre a hijo</strong> durante el embarazo. Para los jóvenes, conocerlas y saber cómo prevenirlas es una forma de <strong>cuidarse y respetar el propio cuerpo</strong>.</p>
+    </div>
+    <div class="content-grid">
+      <div class="content-card">
+        <h3>🦠 ¿Quiénes las causan?</h3>
+        <p>Microorganismos muy pequeños como <strong>virus</strong> y <strong>bacterias</strong> que el ojo humano no puede ver. Un médico usa pruebas especiales para detectarlos.</p>
+      </div>
+      <div class="content-card yellow">
+        <h3>⚠️ Dato importante</h3>
+        <p>Muchas de estas enfermedades <strong>no tienen síntomas visibles</strong> al principio. Por eso es muy importante hacerse chequeos médicos regulares, aunque uno se sienta bien.</p>
+      </div>
+      <div class="content-card green">
+        <h3>💊 ¿Tienen solución?</h3>
+        <p>Algunas se pueden <strong>curar completamente</strong> con medicamentos. Otras se pueden <strong>controlar</strong> para llevar una vida sana. ¡Por eso es clave detectarlas a tiempo!</p>
+      </div>
+      <div class="content-card red">
+        <h3>🧒 ¿A quiénes afectan?</h3>
+        <p>Pueden afectar a <strong>cualquier persona</strong>, sin importar la edad. Por eso la prevención y el conocimiento son importantes para todos desde jóvenes.</p>
+      </div>
+    </div>
+  </div>
+  <div class="progress-bar"></div>
+</div>
+
+<!-- ===== SLIDE 6: TIPOS GENERALES ===== -->
+<div class="slide" id="slide-6">
+  <div class="slide-header">
+    <span class="brand">ESCOLARIS · CIENCIAS NATURALES</span>
+    <span class="slide-num">6 / 12</span>
+  </div>
+  <div class="slide-body">
+    <h2>🔍 Formas de transmisión y protección</h2>
+    <p style="margin-bottom:14px">Es importante conocer cómo pueden transmitirse estas enfermedades para poder protegernos.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text"><strong>Contacto con sangre:</strong> Algunas enfermedades como el VIH pueden transmitirse si la sangre infectada entra en contacto con la de otra persona. Por eso es importante no compartir agujas, jeringas ni objetos cortantes.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text"><strong>De madre a hijo:</strong> Algunas infecciones pueden transmitirse durante el embarazo o el parto. Los controles médicos durante el embarazo ayudan a proteger al bebé.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text"><strong>Contacto íntimo entre personas:</strong> Cuando se llega a la adultez, algunas enfermedades pueden transmitirse por contacto sexual. Un adulto responsable busca información médica y se protege.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text"><strong>Vacunación preventiva:</strong> Existen vacunas, como la del VPH y la hepatitis B, que protegen el cuerpo antes de que el virus llegue. Son seguras y recomendadas por médicos.</div>
+      </div>
+    </div>
+  </div>
+  <div class="progress-bar"></div>
+</div>
+
+<!-- ===== SLIDE 7: EXPLORACIÓN VISUAL – PREVENCIÓN ===== -->
+<div class="slide" id="slide-7">
+  <div class="slide-header">
+    <span class="brand">ESCOLARIS · CIENCIAS NATURALES</span>
+    <span class="slide-num">7 / 12</span>
+  </div>
+  <div class="slide-body">
+    <h2>🛡️ Explora: ¿Cómo me cuido?</h2>
+    <p style="margin-bottom:12px">Toca cada botón para descubrir cómo puedes proteger tu salud. ¡Haz clic para explorar!</p>
+    <div class="explore-center">
+      <div class="explore-diagram">
+        <div style="font-size:38px">💚</div>
+        <div style="font-weight:800; color:var(--azul-oscuro); font-size:15px; margin-bottom:10px">Mis hábitos de prevención</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+          <button class="explore-btn" onclick="showInfo('i1')">💉 Vacunarme</button>
+          <button class="explore-btn" onclick="showInfo('i2')">🏥 Ir al médico</button>
+          <button class="explore-btn" onclick="showInfo('i3')">🧼 Higiene</button>
+          <button class="explore-btn" onclick="showInfo('i4')">🗣️ Hablar con adultos</button>
+          <button class="explore-btn" onclick="showInfo('i5')">📚 Informarme</button>
+        </div>
+      </div>
+      <div class="explore-info" id="i1">
+        <strong>💉 Vacunarme:</strong> Las vacunas preparan a tu sistema inmunológico para defenderse de ciertas enfermedades. La vacuna contra el VPH y la hepatitis B protegen contra infecciones que podrían afectar tu salud en el futuro. Son seguras y recomendadas por la OMS.
+      </div>
+      <div class="explore-info" id="i2">
+        <strong>🏥 Visitar al médico regularmente:</strong> Muchas enfermedades no tienen síntomas al inicio. Los chequeos médicos permiten detectarlas a tiempo cuando son más fáciles de tratar. Un médico es tu aliado en la salud.
+      </div>
+      <div class="explore-info" id="i3">
+        <strong>🧼 Mantener buena higiene:</strong> Lavarse las manos, bañarse diariamente y mantener el cuerpo limpio ayuda a prevenir muchos tipos de infecciones. La higiene es la primera línea de defensa de tu cuerpo.
+      </div>
+      <div class="explore-info" id="i4">
+        <strong>🗣️ Hablar con adultos de confianza:</strong> Si tienes dudas sobre tu cuerpo, tu salud o algo que te preocupa, busca a un adulto de confianza: tu papá, mamá, tutor o médico. No estás solo/a. Preguntar es una señal de inteligencia.
+      </div>
+      <div class="explore-info" id="i5">
+        <strong>📚 Informarme con fuentes confiables:</strong> El conocimiento verdadero sobre la salud te protege. Busca información en libros, con médicos o en sitios oficiales como la OMS o el Ministerio de Salud. Evita rumores o información de redes sociales sin fuente.
+      </div>
+    </div>
+  </div>
+  <div class="progress-bar"></div>
+</div>
+
+<!-- ===== SLIDE 8: ACTIVIDAD COMPRENSIÓN ===== -->
+<div class="slide" id="slide-8">
+  <div class="slide-header">
+    <span class="brand">ESCOLARIS · CIENCIAS NATURALES</span>
+    <span class="slide-num">8 / 12</span>
+  </div>
+  <div class="slide-body">
+    <h2>✏️ Actividad: Comprensión</h2>
+    <p class="quiz-q">¿Cuál de las siguientes afirmaciones es <strong>VERDADERA</strong> sobre las enfermedades de transmisión?</p>
+    <div class="quiz-opts" id="q8-opts">
+      <button class="quiz-opt" onclick="checkQuiz('q8',this,false)">A) Solo se pueden contagiar si la persona tiene síntomas visibles como fiebre o sarpullido.</button>
+      <button class="quiz-opt" onclick="checkQuiz('q8',this,true)">B) Algunas no presentan síntomas al inicio, por lo que hacerse chequeos médicos es muy importante.</button>
+      <button class="quiz-opt" onclick="checkQuiz('q8',this,false)">C) Solo las personas adultas mayores de 30 años pueden contraer estas enfermedades.</button>
+      <button class="quiz-opt" onclick="checkQuiz('q8',this,false)">D) Con tener buena higiene es suficiente para prevenir cualquier tipo de enfermedad.</button>
+    </div>
+    <div class="quiz-feedback" id="q8-fb"></div>
+  </div>
+  <div class="progress-bar"></div>
+</div>
+
+<!-- ===== SLIDE 9: JUEGO EDUCATIVO ===== -->
+<div class="slide" id="slide-9">
+  <div class="slide-header">
+    <span class="brand">ESCOLARIS · CIENCIAS NATURALES</span>
+    <span class="slide-num">9 / 12</span>
+  </div>
+  <div class="slide-body">
+    <h2>🎮 Juego: ¿Prevención o No?</h2>
+    <p style="margin-bottom:12px">Indica si cada acción <strong>SÍ ayuda a prevenir</strong> enfermedades o <strong>NO ayuda</strong>. ¡Toca tu respuesta!</p>
+    <div id="game9"></div>
+    <div class="quiz-feedback" id="g9-fb"></div>
+  </div>
+  <div class="progress-bar"></div>
+</div>
+
+<!-- ===== SLIDE 10: APLICACIÓN PRÁCTICA ===== -->
+<div class="slide" id="slide-10">
+  <div class="slide-header">
+    <span class="brand">ESCOLARIS · CIENCIAS NATURALES</span>
+    <span class="slide-num">10 / 12</span>
+  </div>
+  <div class="slide-body">
+    <h2>🌍 Aplicación Práctica</h2>
+    <div class="scenario-box">
+      <div class="scenario-title">📖 SITUACIÓN</div>
+      <p>Carlos tiene 11 años y su médico le recomienda vacunarse contra el VPH. Carlos le dice a su mamá: <em>"¿Para qué me vacuno si me siento completamente sano? Las vacunas son para cuando uno está enfermo."</em></p>
+    </div>
+    <p class="quiz-q">¿Cuál sería la mejor respuesta para explicarle a Carlos?</p>
+    <div class="quiz-opts" id="q10-opts">
+      <button class="quiz-opt" onclick="checkQuiz('q10',this,false)">A) "Tienes razón, si te sientes bien no necesitas vacunarte."</button>
+      <button class="quiz-opt" onclick="checkQuiz('q10',this,false)">B) "Las vacunas solo sirven para enfermedades de personas mayores."</button>
+      <button class="quiz-opt" onclick="checkQuiz('q10',this,true)">C) "Las vacunas funcionan preparando tu cuerpo antes de que llegue el virus. Vacunarse sano es exactamente lo correcto para estar protegido en el futuro."</button>
+      <button class="quiz-opt" onclick="checkQuiz('q10',this,false)">D) "Si comes bien y haces ejercicio no necesitas vacuna."</button>
+    </div>
+    <div class="quiz-feedback" id="q10-fb"></div>
+  </div>
+  <div class="progress-bar"></div>
+</div>
+
+<!-- ===== SLIDE 11: REPASO FINAL ===== -->
+<div class="slide" id="slide-11">
+  <div class="slide-header">
+    <span class="brand">ESCOLARIS · CIENCIAS NATURALES</span>
+    <span class="slide-num">11 / 12</span>
+  </div>
+  <div class="slide-body">
+    <h2>🔁 Repaso Final</h2>
+    <p style="margin-bottom:12px">Responde las siguientes preguntas para reforzar lo que aprendiste.</p>
+    <div class="review-wrap" id="review-wrap"></div>
+  </div>
+  <div class="progress-bar"></div>
+</div>
+
+<!-- ===== SLIDE 12: META + CIERRE ===== -->
+<div class="slide" id="slide-12">
+  <div class="slide-header">
+    <span class="brand">ESCOLARIS · CIENCIAS NATURALES</span>
+    <span class="slide-num">12 / 12</span>
+  </div>
+  <div class="slide-body">
+    <h2>🧠 Reflexión Final</h2>
+    <p style="margin-bottom:12px; font-size:13.5px; color:#556;">Toca la opción que mejor describe cómo te sientes después de esta lección. ¡No hay respuestas incorrectas!</p>
+
+    <!-- META Q1 -->
+    <div class="meta-card" style="margin-bottom:10px;">
+      <div class="meta-q">🌟 ¿Qué aprendí hoy?</div>
+      <div class="meta-chips" id="mc1">
+        <button class="mchip" onclick="pickChip('mc1',this,'¡Muy bien! Conocer cómo se transmiten las enfermedades es el primer paso para protegerte. 💪')">Cómo se transmiten las enfermedades</button>
+        <button class="mchip" onclick="pickChip('mc1',this,'¡Excelente! La prevención es la herramienta más poderosa que tienes para cuidar tu salud. 🛡️')">La importancia de la prevención</button>
+        <button class="mchip" onclick="pickChip('mc1',this,'¡Perfecto! Las vacunas son una de las herramientas más importantes de la medicina moderna. 💉')">Para qué sirven las vacunas</button>
+        <button class="mchip" onclick="pickChip('mc1',this,'¡Muy importante! Saber a quién pedir ayuda es una señal de madurez y responsabilidad. 🤝')">A quién acudir con mis dudas de salud</button>
+      </div>
+      <div class="mchip-fb" id="mc1-fb"></div>
+    </div>
+
+    <!-- META Q2 -->
+    <div class="meta-card" style="margin-bottom:10px;">
+      <div class="meta-q">🤔 ¿Qué fue lo más interesante?</div>
+      <div class="meta-chips" id="mc2">
+        <button class="mchip" onclick="pickChip('mc2',this,'¡Correcto! Muchas enfermedades se esconden sin síntomas, por eso los chequeos médicos son tan valiosos. 🏥')">Que algunas enfermedades no tienen síntomas visibles</button>
+        <button class="mchip" onclick="pickChip('mc2',this,'¡Fascinante! Las vacunas son una de las grandes victorias de la ciencia para proteger vidas. 🔬')">Que existen vacunas que protegen antes de enfermarse</button>
+        <button class="mchip" onclick="pickChip('mc2',this,'¡Muy bien observado! La información correcta es un escudo poderoso para tu salud. 📚')">Que informarse bien protege mi salud</button>
+      </div>
+      <div class="mchip-fb" id="mc2-fb"></div>
+    </div>
+
+    <!-- META Q3 -->
+    <div class="meta-card">
+      <div class="meta-q">🛡️ ¿Qué voy a hacer diferente para cuidar mi salud?</div>
+      <div class="meta-chips" id="mc3">
+        <button class="mchip" onclick="pickChip('mc3',this,'¡Excelente decisión! Los chequeos ayudan a detectar cualquier problema a tiempo. 🏥')">Ir al médico para chequeos regulares</button>
+        <button class="mchip" onclick="pickChip('mc3',this,'¡Muy bien! Las vacunas son una de las formas más seguras de proteger tu cuerpo. 💉')">Verificar que mis vacunas estén al día</button>
+        <button class="mchip" onclick="pickChip('mc3',this,'¡Perfecto! Hablar con adultos de confianza es siempre la mejor decisión cuando tienes dudas. 🗣️')">Hablar con un adulto si tengo dudas sobre mi salud</button>
+        <button class="mchip" onclick="pickChip('mc3',this,'¡Muy inteligente! La higiene es la primera barrera de defensa que tienes cada día. 🧼')">Reforzar mis hábitos de higiene diaria</button>
+      </div>
+      <div class="mchip-fb" id="mc3-fb"></div>
+    </div>
+
+    <!-- CIERRE -->
+    <div class="cierre-body" style="margin-top:14px;">
+      <div class="seal">🏆</div>
+      <div class="cierre-msg">¡Felicidades, lo lograste!</div>
+      <div class="stars">⭐⭐⭐</div>
+      <div class="cierre-sub">Completaste la Lección 10. Ahora sabes que conocer tu cuerpo, vacunarte, visitar al médico y hablar con adultos de confianza son las mejores formas de cuidar tu salud. ¡Sigue creciendo con conocimiento!</div>
+    </div>
+  </div>
+  <div class="progress-bar"></div>
+</div>
+
+<button class="arrow right" id="nextBtn" onclick="navigate(1)">&#8594;</button>
+</div>
+
+<script>
+  const TOTAL = 12;
+  let current = 1;
+
+  function navigate(dir) {
+    document.getElementById('slide-' + current).classList.remove('active');
+    current = Math.max(1, Math.min(TOTAL, current + dir));
+    document.getElementById('slide-' + current).classList.add('active');
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById('prevBtn').disabled = current === 1;
+    document.getElementById('nextBtn').disabled = current === TOTAL;
+    document.querySelectorAll('.progress-bar').forEach((pb, i) => {
+      pb.style.width = (((i + 1) / TOTAL) * 100) + '%';
+    });
+  }
+
+  function showInfo(id) {
+    document.querySelectorAll('.explore-info').forEach(el => el.classList.remove('show'));
+    document.getElementById(id).classList.add('show');
+  }
+
+  // Generic quiz checker
+  const feedbackData = {
+    q8: {
+      ok: '✅ <strong>¡Correcto!</strong> Muchas enfermedades de transmisión no muestran síntomas al inicio. Los chequeos médicos regulares permiten detectarlas a tiempo, incluso cuando la persona se siente completamente bien.',
+      err: '❌ <strong>Respuesta incorrecta.</strong> Recuerda: estas enfermedades pueden estar presentes aunque no haya síntomas visibles. Solo un médico puede detectarlas con pruebas.'
+    },
+    q10: {
+      ok: '✅ <strong>¡Muy bien!</strong> Las vacunas funcionan preparando al sistema inmunológico antes de que el virus llegue al cuerpo. Vacunarse estando sano es precisamente la forma correcta de prevenir enfermedades.',
+      err: '❌ <strong>Respuesta incorrecta.</strong> La prevención significa actuar ANTES de enfermarse. Las vacunas son más efectivas cuando se aplican antes de tener contacto con el virus.'
+    }
+  };
+
+  function checkQuiz(id, btn, isCorrect) {
+    const opts = document.querySelectorAll(`#${id}-opts .quiz-opt`);
+    const fb = document.getElementById(`${id}-fb`);
+    opts.forEach(o => o.disabled = true);
+    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+    fb.className = 'quiz-feedback show ' + (isCorrect ? 'ok' : 'err');
+    fb.innerHTML = feedbackData[id][isCorrect ? 'ok' : 'err'] +
+      (!isCorrect ? ` <button class="retry-btn" onclick="resetQuiz('${id}')">🔄 Intentar de nuevo</button>` : '');
+  }
+
+  function resetQuiz(id) {
+    document.querySelectorAll(`#${id}-opts .quiz-opt`).forEach(o => {
+      o.disabled = false; o.className = 'quiz-opt';
+    });
+    const fb = document.getElementById(`${id}-fb`);
+    fb.className = 'quiz-feedback'; fb.innerHTML = '';
+  }
+
+  // GAME SLIDE 9
+  const gameItems = [
+    { label: 'Vacunarme según el calendario médico', correct: true },
+    { label: 'Compartir jeringas o agujas con otras personas', correct: false },
+    { label: 'Ir al médico para chequeos regulares', correct: true },
+    { label: 'Ignorar los síntomas y no consultar a nadie', correct: false },
+    { label: 'Mantener buena higiene personal cada día', correct: true },
+    { label: 'Buscar información de salud en fuentes confiables', correct: true },
+  ];
+  let gAnswers = {};
+
+  function buildGame() {
+    const wrap = document.getElementById('game9');
+    wrap.innerHTML = '';
+    gAnswers = {};
+    gameItems.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.className = 'game-item';
+      div.innerHTML = `
+        <span class="game-label">${item.label}</span>
+        <div style="display:flex;gap:8px;">
+          <button class="cat-btn" id="gb${i}y" onclick="gSelect(${i},true)">✅ Sí ayuda</button>
+          <button class="cat-btn" id="gb${i}n" onclick="gSelect(${i},false)">❌ No ayuda</button>
+        </div>
+      `;
+      wrap.appendChild(div);
+    });
+    const btn = document.createElement('button');
+    btn.className = 'explore-btn'; btn.id = 'g9check'; btn.style.marginTop = '12px';
+    btn.textContent = '✅ Verificar respuestas';
+    btn.onclick = checkGame;
+    wrap.appendChild(btn);
+  }
+
+  function gSelect(i, val) {
+    document.getElementById('gb'+i+'y').className = 'cat-btn' + (val ? ' selected-yes' : '');
+    document.getElementById('gb'+i+'n').className = 'cat-btn' + (!val ? ' selected-no' : '');
+    gAnswers[i] = val;
+  }
+
+  function checkGame() {
+    let correct = 0;
+    gameItems.forEach((item, i) => {
+      const right = gAnswers[i] === item.correct;
+      if (right) {
+        correct++;
+        document.getElementById('gb'+i+'y').disabled = true;
+        document.getElementById('gb'+i+'n').disabled = true;
+      } else {
+        const wrongBtn = document.getElementById('gb' + i + (gAnswers[i] ? 'y' : 'n'));
+        if (wrongBtn) { wrongBtn.style.background='#fdecea'; wrongBtn.style.borderColor='#e74c3c'; }
+      }
+    });
+    const fb = document.getElementById('g9-fb');
+    if (correct === gameItems.length) {
+      fb.className = 'quiz-feedback show ok';
+      fb.innerHTML = '✅ <strong>¡Perfecto!</strong> ¡Identificaste correctamente todas las acciones de prevención! Eres un experto en cuidar tu salud. 💚';
+      document.getElementById('g9check').style.display = 'none';
+    } else {
+      fb.className = 'quiz-feedback show err';
+      fb.innerHTML = `❌ Tuviste <strong>${correct}/${gameItems.length}</strong> correctas. Repasa las medidas de prevención y vuelve a intentarlo. <button class="retry-btn" onclick="buildGame(); document.getElementById('g9-fb').className='quiz-feedback';">🔄 Intentar de nuevo</button>`;
+    }
+  }
+
+  // REVIEW SLIDE 11
+  const reviewQs = [
+    {
+      q: '¿Por qué es importante vacunarse si uno se siente completamente sano?',
+      opts: ['A) No es importante si uno está sano', 'B) Las vacunas preparan al cuerpo para defenderse antes de que llegue el virus', 'C) Las vacunas solo sirven cuando ya estamos enfermos', 'D) Solo deben vacunarse los adultos'],
+      ans: 1, fb: 'Las vacunas funcionan entrenando al sistema inmunológico con anticipación. Vacunarse estando sano es la forma correcta de usar esta herramienta de prevención.'
+    },
+    {
+      q: '¿Qué significa que una enfermedad "no tiene síntomas visibles" al inicio?',
+      opts: ['A) Que no es peligrosa', 'B) Que ya se curó sola', 'C) Que puede estar presente aunque la persona se sienta bien', 'D) Que solo afecta a personas mayores'],
+      ans: 2, fb: 'Una enfermedad sin síntomas visibles puede estar en el cuerpo sin que nos demos cuenta. Por eso los chequeos médicos regulares son tan importantes para detectarla a tiempo.'
+    },
+    {
+      q: '¿A quién debes acudir si tienes dudas sobre tu salud o tu cuerpo?',
+      opts: ['A) A las redes sociales', 'B) A amigos de la misma edad', 'C) A un adulto de confianza o a un médico', 'D) A nadie, es mejor guardar las dudas'],
+      ans: 2, fb: 'Un adulto de confianza o un médico son las mejores personas a quienes acudir con dudas sobre salud. Preguntar es una señal de inteligencia y responsabilidad.'
+    },
+  ];
+  let revState = {};
+
+  function buildReview() {
+    const wrap = document.getElementById('review-wrap');
+    wrap.innerHTML = '';
+    revState = {};
+    reviewQs.forEach((q, qi) => {
+      const div = document.createElement('div');
+      div.style.cssText = 'background:var(--azul-claro);border-radius:12px;padding:11px 14px;';
+      div.innerHTML = `
+        <div style="display:flex;align-items:flex-start;margin-bottom:7px;">
+          <span class="review-num">${qi+1}</span>
+          <span style="font-size:13.5px;font-weight:700;color:var(--azul-oscuro)">${q.q}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;" id="rv${qi}">
+          ${q.opts.map((o,oi)=>`<button class="quiz-opt" style="font-size:12.5px;padding:7px 12px;" onclick="checkRev(${qi},${oi})">${o}</button>`).join('')}
+        </div>
+        <div class="quiz-feedback" id="rvfb${qi}"></div>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+
+  function checkRev(qi, chosen) {
+    if (revState[qi]) return;
+    const q = reviewQs[qi];
+    const opts = document.querySelectorAll(`#rv${qi} .quiz-opt`);
+    opts.forEach(o => o.disabled = true);
+    const fb = document.getElementById('rvfb'+qi);
+    const isOk = chosen === q.ans;
+    opts[chosen].classList.add(isOk ? 'correct' : 'wrong');
+    fb.className = 'quiz-feedback show ' + (isOk ? 'ok' : 'err');
+    fb.innerHTML = (isOk ? '✅ <strong>¡Correcto!</strong> ' : '❌ <strong>Incorrecto.</strong> ') + q.fb
+      + (!isOk ? ` <button class="retry-btn" onclick="resetRev(${qi})">🔄 Reintentar</button>` : '');
+    if (isOk) revState[qi] = true;
+  }
+
+  function pickChip(groupId, btn, msg) {
+    document.querySelectorAll(`#${groupId} .mchip`).forEach(c => c.classList.remove('picked'));
+    btn.classList.add('picked');
+    const fb = document.getElementById(groupId + '-fb');
+    fb.textContent = msg;
+    fb.className = 'mchip-fb show';
+  }
+
+  function resetRev(qi) {
+    document.querySelectorAll(`#rv${qi} .quiz-opt`).forEach(o => {
+      o.disabled = false; o.className = 'quiz-opt';
+      o.style.fontSize = '12.5px'; o.style.padding = '7px 12px';
+    });
+    const fb = document.getElementById('rvfb'+qi);
+    fb.className = 'quiz-feedback'; fb.innerHTML = '';
+  }
+
+  window.onload = () => { updateUI(); buildGame(); buildReview(); };
+</script>
+</body>
+</html>
